@@ -31,9 +31,9 @@ def load_data(ticker):
     Returns:
         pandas.DataFrame: Stock data.
     """
-    data = yf.download(ticker, START, TODAY)
-    data.reset_index(inplace=True)
-    return data
+    prices = yf.download(ticker, START, TODAY)
+    prices.reset_index(inplace=True)
+    return prices
 
 data_load_state = st.text('Loading data...')
 data = load_data(selected_stock)
@@ -42,17 +42,20 @@ data_load_state.text('Loading data... done!')
 st.subheader('Raw data')
 st.write(data.tail())
 
-def plot_raw_data(data):
+def plot_raw_data(prices):
     """
     Plot the raw stock data using Plotly.
 
     Args:
-        data (pandas.DataFrame): Stock data.
+        prices (pandas.DataFrame): Stock data.
     """
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=data['Date'], y=data['Open'], name="stock_open"))
-    fig.add_trace(go.Scatter(x=data['Date'], y=data['Close'], name="stock_close"))
-    fig.layout.update(title_text='Time Series data with Rangeslider', xaxis_rangeslider_visible=True)
+    fig.add_trace(go.Scatter(x=prices['Date'], y=prices['Open'], name="stock_open"))
+    fig.add_trace(go.Scatter(x=prices['Date'], y=prices['Close'], name="stock_close"))
+    fig.layout.update(
+        title_text='Time Series data with Rangeslider',
+        xaxis_rangeslider_visible=True,
+    )
     st.plotly_chart(fig)
 
 plot_raw_data(data)
